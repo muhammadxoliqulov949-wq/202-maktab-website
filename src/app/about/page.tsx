@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Image from "next/image";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionHeader } from "@/components/sections/Intro";
@@ -10,11 +11,11 @@ import { FACILITIES } from "@/data/facilities";
 import { StatCounter } from "@/components/sections/StatCounter";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo("/about", {
   title: "Maktab haqida",
   description:
     "202-sonli umumiy o‘rta ta’lim maktabi — tarix, missiya, qadriyatlar va inshootlar. Chilonzor tumani, Toshkent shahri.",
-};
+});
 
 export default function AboutPage() {
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { PageHero } from "@/components/sections/PageHero";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { Icon } from "@/components/ui/Icon";
@@ -6,10 +7,10 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { site } from "@/data/site";
 import { FAQS } from "@/data/faq";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo("/contact", {
   title: "Aloqa",
   description: "202-maktab bilan bog‘lanish: manzil, telefon, elektron pochta, ish vaqti va murojaat formasi.",
-};
+});
 
 export default function ContactPage() {
   return (

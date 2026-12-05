@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Image from "next/image";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionHeader } from "@/components/sections/Intro";
@@ -8,11 +9,11 @@ import { STAGES, SUBJECT_GROUPS, METHOD_POINTS, ACTIVITIES } from "@/data/educat
 import { EDU_FEATURES } from "@/data/education";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo("/education", {
   title: "Ta’lim",
   description:
     "202-maktab ta’lim tizimi: boshlang‘ich, umumiy o‘rta va bitiruv bosqichlari, fanlar, metodika va to‘garaklar.",
-};
+});
 
 export default function EducationPage() {
   return (

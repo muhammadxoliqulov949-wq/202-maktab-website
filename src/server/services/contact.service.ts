@@ -75,24 +75,25 @@ export class ContactSubmissionService {
       logger.warn("contact_spam_detected", { reason: spam.reason });
       // Phase 3: spam is stored with status=spam so admins can audit it;
       // the HTTP response stays silent.
-      await queue.enqueue("contact-submission", {
-        name: input.name,
-        contact: input.contact,
-        topic: input.topic,
-        message: input.message,
-        status: "spam",
-      });
+      // Best effort: a failed write of a spam row must not change the response.
+      try {
+        await persistSubmission({ ...input, status: "spam" });
+      } catch {
+        /* already logged + counted in persistSubmission */
+      }
       return { accepted: true, topic: input.topic };
     }
 
-    await queue.enqueue("contact-submission", {
-      name: input.name,
-      contact: input.contact,
-      topic: input.topic,
-      message: input.message,
-      status: "new",
-    });
+    // A real message MUST be stored before we tell the visitor it was accepted.
+    // (Previously a failed write was logged and the visitor still saw "success",
+    // so a parent's message could vanish silently.)
+    try {
+      await persistSubmission({ ...input, status: "new" });
+    } catch {
+      throw AppError.serviceUnavailable("Xabarni saqlab bo‘lmadi. Iltimos, birozdan so‘ng qayta urinib ko‘ring.");
+    }
     metrics.increment("contact_accepted_total");
+    await notifyTelegram(input);
 
     return { accepted: true, topic: input.topic };
   }
@@ -150,35 +151,40 @@ async function notifyTelegram(task: { name: string; contact: string; topic: stri
   }
 }
 
+type SubmissionTask = { name: string; contact: string; topic: string; message: string; status: "new" | "spam" };
+
 /**
- * Queue processor (Phase 3): persists the submission via the configured
- * repository (json = in-memory dev store, supabase = PostgreSQL) and logs
- * COUNTS only — never message content, never raw contact data.
+ * Persists the submission via the configured repository (json = in-memory dev
+ * store, supabase = PostgreSQL). Logs COUNTS only — never message content, never
+ * raw contact data. Rethrows after logging so the caller decides what to tell
+ * the visitor.
+ */
+async function persistSubmission(task: SubmissionTask): Promise<void> {
+  try {
+    await repos().submissions.save({
+      id: "",
+      name: task.name,
+      contact: task.contact,
+      topic: task.topic,
+      message: task.message,
+      status: task.status,
+      source: "website",
+      createdAt: new Date().toISOString(),
+      handledAt: null,
+    });
+    logger.info("contact_submission", { topic: task.topic, messageLength: task.message.length, submissionStatus: task.status });
+  } catch (err) {
+    metrics.increment("contact_persist_failed_total");
+    logger.error("contact_persist_failed", { error: err instanceof Error ? err.message : String(err) });
+    throw err;
+  }
+}
+
+/**
+ * Kept for the route's import. Submissions are now persisted synchronously in
+ * `submit()` (see above), so no queue processor is needed any more; the inline
+ * queue was in-process only and could not survive serverless freezes anyway.
  */
 export function registerContactQueueHandler() {
-  queue.process<{ name: string; contact: string; topic: string; message: string; status: "new" | "spam" }>(
-    "contact-submission",
-    async (task) => {
-      try {
-        await repos().submissions.save({
-          id: "",
-          name: task.name,
-          contact: task.contact,
-          topic: task.topic,
-          message: task.message,
-          status: task.status,
-          source: "website",
-          createdAt: new Date().toISOString(),
-          handledAt: null,
-        });
-        logger.info("contact_submission", { topic: task.topic, messageLength: task.message.length, submissionStatus: task.status });
-        if (task.status === "new") await notifyTelegram(task);
-      } catch (err) {
-        // Storage failure must not crash the queue; the visitor already got
-        // an honest response. Alert via logs/metrics.
-        metrics.increment("contact_persist_failed_total");
-        logger.error("contact_persist_failed", { error: err instanceof Error ? err.message : String(err) });
-      }
-    }
-  );
+  queue.process<SubmissionTask>("contact-submission", persistSubmission);
 }
