@@ -27,11 +27,12 @@
  * Exit:   0 all good · 2 skipped (pglite missing) · 1 a check failed
  */
 import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { splitStatements, stripComments } from "./lib/sql.mjs";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MIG = join(ROOT, "supabase/migrations");
 const FILES = ["0001_initial_schema.sql", "0002_rls.sql", "0003_storage.sql", "0004_auth.sql"];
 const VERBOSE = process.argv.includes("--verbose");

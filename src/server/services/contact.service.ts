@@ -107,6 +107,49 @@ export function getContactService(): ContactSubmissionService {
   return g.__m202ContactService;
 }
 
+const TOPIC_LABELS: Record<string, string> = {
+  admission: "Qabul haqida",
+  school: "Maktab haqida",
+  documents: "Hujjatlar",
+  cooperation: "Hamkorlik",
+  other: "Boshqa savol",
+};
+
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Optional Telegram alert so a new parent message is noticed immediately.
+ * Opt-in via TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID; failures are logged and never
+ * affect the visitor's response or the stored submission. The token is never logged.
+ */
+async function notifyTelegram(task: { name: string; contact: string; topic: string; message: string }) {
+  const env = getEnv();
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  const text = [
+    "<b>Yangi murojaat — 202-maktab.uz</b>",
+    `Mavzu: ${escapeHtml(TOPIC_LABELS[task.topic] ?? task.topic)}`,
+    `Ism: ${escapeHtml(task.name)}`,
+    `Aloqa: ${escapeHtml(task.contact)}`,
+    "",
+    escapeHtml(task.message.slice(0, 1500)),
+  ].join("\n");
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "HTML", disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      metrics.increment("contact_notify_failed_total");
+      logger.warn("contact_notify_failed", { status: res.status });
+    }
+  } catch (err) {
+    metrics.increment("contact_notify_failed_total");
+    logger.warn("contact_notify_failed", { error: err instanceof Error ? err.name : "unknown" });
+  }
+}
+
 /**
  * Queue processor (Phase 3): persists the submission via the configured
  * repository (json = in-memory dev store, supabase = PostgreSQL) and logs
@@ -129,6 +172,7 @@ export function registerContactQueueHandler() {
           handledAt: null,
         });
         logger.info("contact_submission", { topic: task.topic, messageLength: task.message.length, submissionStatus: task.status });
+        if (task.status === "new") await notifyTelegram(task);
       } catch (err) {
         // Storage failure must not crash the queue; the visitor already got
         // an honest response. Alert via logs/metrics.

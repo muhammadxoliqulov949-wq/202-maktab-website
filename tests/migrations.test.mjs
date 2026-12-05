@@ -17,12 +17,13 @@
  *     Layer 2 also runs through scripts/check-sql.mjs.
  */
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { splitStatements, stripComments } from "../scripts/lib/sql.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MIGRATIONS_DIR = join(ROOT, "supabase/migrations");
 
 const migrationFiles = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql")).sort();

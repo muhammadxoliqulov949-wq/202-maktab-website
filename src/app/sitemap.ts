@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
 import { NEWS } from "@/data/news";
 
+/** Bump when static pages change; `new Date()` made every URL look freshly modified on each request. */
+const LAST_STATIC_UPDATE = "2026-12-01";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://202-maktab.uz";
   const routes = ["", "/about", "/education", "/team", "/news", "/gallery", "/contact"];
   return [
     ...routes.map((r) => ({
       url: `${base}${r}`,
-      lastModified: new Date(),
+      lastModified: new Date(LAST_STATIC_UPDATE),
       changeFrequency: "weekly" as const,
       priority: r === "" ? 1 : 0.7,
     })),

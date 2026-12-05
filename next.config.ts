@@ -29,7 +29,7 @@ const csp = [
   // CDN-cached static pages. Phase 4 security audit may revisit.
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'", // utility classes use inline style attributes
-  "img-src 'self' data:",
+  `img-src 'self' data:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`, // + Supabase Storage public URLs (admin-uploaded media)
   "media-src 'self'",
   "font-src 'self'",
   `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`, // + Supabase GoTrue when the browser auth client is enabled

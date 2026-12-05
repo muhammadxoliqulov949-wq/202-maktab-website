@@ -31,6 +31,7 @@
  *   Login tekshiruvlari uchun fallback: service-role kaliti (bir marta warning).
  */
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { loadEnvFiles } from "./lib/env-file.mjs";
 
@@ -181,7 +182,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 
 function startServer() {
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
-    cwd: new URL("..", import.meta.url).pathname,
+    cwd: fileURLToPath(new URL("..", import.meta.url)),
     env: {
       ...process.env,
       NODE_ENV: "production",

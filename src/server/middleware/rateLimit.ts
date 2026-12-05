@@ -77,7 +77,22 @@ export function getRateLimiter(): RateLimiter {
 
 /** Best-effort client identity for rate limiting (proxy-aware, never logged raw). */
 export function clientKey(req: Request): string {
+  return trustedClientIp(req) ?? "local";
+}
+
+/**
+ * The LEFT-most X-Forwarded-For entry is attacker-controlled (a client can send
+ * its own header and rotate it to dodge rate limits). Each trusted proxy appends
+ * the address it saw, so we count from the RIGHT: TRUSTED_PROXY_HOPS (default 1)
+ * is how many proxies sit in front of the app.
+ */
+export function trustedClientIp(req: Request): string | null {
+  const real = req.headers.get("x-real-ip");
+  if (real) return real.trim().slice(0, 64);
   const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]!.trim();
-  return req.headers.get("x-real-ip") ?? "local";
+  if (!fwd) return null;
+  const parts = fwd.split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 0) return null;
+  const hops = Math.max(1, Number(process.env.TRUSTED_PROXY_HOPS ?? "1") || 1);
+  return parts[Math.max(0, parts.length - hops)]!.slice(0, 64);
 }

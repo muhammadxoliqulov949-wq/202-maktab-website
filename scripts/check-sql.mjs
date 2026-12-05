@@ -19,9 +19,10 @@
  * gate can never silently pass because the parser was missing.
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { join, relative } from "node:path";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 /* ---------------- statement splitter (psql-like, $$- and quote-aware) ---------------- */
 export function splitStatements(sql) {

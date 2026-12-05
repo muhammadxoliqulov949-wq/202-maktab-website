@@ -7,6 +7,7 @@
  * Run: node tests/api.test.mjs   (builds are expected: `npm run build` first)
  */
 import { test, before, after } from "node:test";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -18,7 +19,7 @@ let server;
 async function startServer() {
   // spawn the Next binary directly (no npx wrapper) so SIGTERM reaches the server
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
-    cwd: new URL("..", import.meta.url).pathname,
+    cwd: fileURLToPath(new URL("..", import.meta.url)),
     env: {
       ...process.env,
       NODE_ENV: "production",

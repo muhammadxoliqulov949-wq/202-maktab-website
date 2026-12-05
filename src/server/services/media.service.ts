@@ -31,7 +31,6 @@ const MIME_EXTENSIONS: Record<string, string[]> = {
   "image/webp": ["webp"],
   "image/gif": ["gif"],
   "image/avif": ["avif"],
-  "image/svg+xml": ["svg"],
   "video/mp4": ["mp4"],
   "video/webm": ["webm"],
   "application/pdf": ["pdf"],
@@ -45,6 +44,22 @@ function assertSupabase(): void {
   if (getEnv().DATA_PROVIDER !== "supabase") {
     throw AppError.serviceUnavailable("Media library requires DATA_PROVIDER=supabase (Supabase Storage).");
   }
+}
+
+/** Detect the real type from the first bytes — the declared MIME/extension is client-controlled. */
+function sniffMime(b: Uint8Array): string | null {
+  const at = (i: number, ...v: number[]) => v.every((x, k) => b[i + k] === x);
+  if (at(0, 0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (at(0, 0x47, 0x49, 0x46, 0x38)) return "image/gif";
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return "image/webp";
+  if (at(0, 0x25, 0x50, 0x44, 0x46)) return "application/pdf";
+  if (at(4, 0x66, 0x74, 0x79, 0x70)) {
+    const brand = String.fromCharCode(b[8] ?? 0, b[9] ?? 0, b[10] ?? 0, b[11] ?? 0);
+    return brand === "avif" || brand === "avis" ? "image/avif" : "video/mp4";
+  }
+  if (at(0, 0x1a, 0x45, 0xdf, 0xa3)) return "video/webm";
+  return null;
 }
 
 export async function listMedia(): Promise<{ items: MediaAsset[]; note: string }> {
@@ -88,6 +103,10 @@ export async function uploadMedia(
   if (input.bytes.byteLength === 0) throw AppError.badRequest("File is empty");
   if (input.bytes.byteLength > max) {
     throw AppError.payloadTooLarge(`File is too large (max ${Math.round(max / (1024 * 1024))} MiB).`);
+  }
+
+  if (sniffMime(input.bytes) !== mime) {
+    throw AppError.unsupportedMediaType("File content does not match its declared type.");
   }
 
   // Server-generated object path — the uploaded filename is never trusted.

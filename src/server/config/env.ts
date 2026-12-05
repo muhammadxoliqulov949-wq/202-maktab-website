@@ -4,6 +4,15 @@ import { z } from "zod";
  * Environment configuration — validated once at server startup
  * (see src/instrumentation.ts). Never expose values of secrets in responses.
  */
+/** z.coerce.boolean() turns the string "false" into true — parse flags explicitly. */
+const envBool = z.preprocess((v) => {
+  if (typeof v !== "string") return v;
+  const s = v.trim().toLowerCase();
+  if (["1", "true", "yes", "on"].includes(s)) return true;
+  if (["0", "false", "no", "off", ""].includes(s)) return false;
+  return v;
+}, z.boolean());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(3000),
@@ -18,8 +27,8 @@ const envSchema = z.object({
   CACHE_PROVIDER: z.enum(["memory", "redis"]).default("memory"),
   REDIS_URL: z.string().optional(),
 
-  METRICS_ENABLED: z.coerce.boolean().default(false),
-  API_DOCS_ENABLED: z.coerce.boolean().optional(),
+  METRICS_ENABLED: envBool.default(false),
+  API_DOCS_ENABLED: envBool.optional(),
 
   /** body size cap for JSON submissions (bytes) */
   CONTACT_MAX_BYTES: z.coerce.number().int().positive().default(8 * 1024),
@@ -68,6 +77,9 @@ const envSchema = z.object({
    * Auth), so it can never grant access on its own.
    */
   ADMIN_USERS_SEED: z.string().optional(),
+  /** Optional: Telegram alert for every new (non-spam) contact submission. Both must be set. */
+  TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
+  TELEGRAM_CHAT_ID: z.string().min(1).optional(),
   /** Media upload cap (bytes). */
   MEDIA_MAX_BYTES: z.coerce.number().int().positive().default(8 * 1024 * 1024),
 

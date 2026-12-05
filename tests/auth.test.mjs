@@ -16,6 +16,7 @@
  * Run: node --test tests/auth.test.mjs   (requires `npm run build` first)
  */
 import { test, before, after } from "node:test";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -351,7 +352,7 @@ test("F1: the Phase 3 dev token no longer authenticates anything", async () => {
 });
 
 test("F2: the source tree contains no dev-token gate", () => {
-  const root = new URL("..", import.meta.url).pathname;
+  const root = fileURLToPath(new URL("..", import.meta.url));
   const needles = ["ADMIN_DEV_TOKEN", "x-admin-dev-token", "m202-admin-dev-token", "admin-dev-token"];
   const hits = [];
   const walk = (dir) => {
@@ -398,7 +399,7 @@ test("G2: a mismatched CSRF token is rejected", async () => {
 /* ======================= H. HYGIENE ======================= */
 
 test("H1: the service-role key never appears in client bundles", () => {
-  const staticDir = join(new URL("..", import.meta.url).pathname, ".next", "static");
+  const staticDir = join(fileURLToPath(new URL("..", import.meta.url)), ".next", "static");
   const needles = [process.env.SUPABASE_SERVICE_ROLE_KEY, "service_role"].filter((v) => typeof v === "string" && v.length > 8);
   const walk = (dir) => {
     for (const entry of readdirSync(dir)) {

@@ -3,6 +3,7 @@
  * plus a tiny cookie jar so the suites can behave like a browser.
  */
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createMockSupabaseAuth, TEST_USERS, ADMIN_USERS_SEED } from "./mock-supabase-auth.mjs";
 
 export { TEST_USERS, ADMIN_USERS_SEED };
@@ -36,7 +37,7 @@ export function startMockAuth() {
 
 export function startServer(port, env) {
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
-    cwd: new URL("../..", import.meta.url).pathname,
+    cwd: fileURLToPath(new URL("../..", import.meta.url)),
     env,
     stdio: ["ignore", "pipe", "pipe"],
   });
