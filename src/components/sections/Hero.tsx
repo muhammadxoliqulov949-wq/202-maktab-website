@@ -50,10 +50,10 @@ export function Hero() {
                 <Icon name="arrow-right" size={18} className="btn-ar" />
               </Link>
               <Link
-                href="/contact#form"
+                href="/admission"
                 className="btn btn-lg text-white shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.4)] transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/10 hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.65)]"
               >
-                Bog‘lanish
+                Qabulga yozilish
                 <Icon name="arrow-up-right" size={17} className="btn-ar-diag" />
               </Link>
             </div>

@@ -29,8 +29,8 @@ export function FinalCta() {
             </p>
           </Reveal>
           <Reveal delay={220} className="mt-9 flex flex-wrap gap-4">
-            <Link href="/contact#form" className="btn btn-accent btn-lg">
-              Bog‘lanish
+            <Link href="/admission" className="btn btn-accent btn-lg">
+              Qabulga yozilish
               <Icon name="arrow-up-right" size={18} className="btn-ar-diag" />
             </Link>
             <Link href="/contact#map" className="btn btn-lg text-white shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.4)] transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/10 hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.65)]">

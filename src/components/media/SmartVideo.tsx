@@ -30,7 +30,10 @@ export function SmartVideo({ src, poster, className, label }: SmartVideoProps) {
     const saveData = conn?.saveData === true;
     const slow = conn?.effectiveType ? /(^|-)2g$/.test(conn.effectiveType) : false;
 
-    if (reduced || saveData || slow) return;
+    // Telefon: video yuklanmaydi, poster qoladi (mobil trafik va batareya).
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+
+    if (reduced || saveData || slow || phone) return;
 
     const io = new IntersectionObserver(
       (entries) => {

@@ -59,58 +59,7 @@ function ThemeToggle() {
   );
 }
 
-function LocaleSwitch() {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDocClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDocClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  return (
-    <div ref={wrapRef} className={`relative ${open ? "dropdown-open" : ""}`}>
-      <button
-        type="button"
-        className="locale-btn flex items-center gap-2 rounded-[14px] px-3.5 py-2.5 font-bold text-[0.88rem] text-muted transition-colors hover:text-ink"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label="Sayt tili (tez orada rus tili ham qo‘shiladi)"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <Icon name="globe" size={17} />
-        UZ
-        <Icon name="chevron-down" size={14} className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
-      </button>
-      <div className="dropdown-panel" role="menu" aria-label="Tilni tanlash">
-        <button type="button" role="menuitemradio" aria-checked="true" className="dropdown-item">
-          O‘zbekcha <Icon name="check" size={15} />
-        </button>
-        <button
-          type="button"
-          role="menuitemradio"
-          aria-checked="false"
-          disabled
-          className="dropdown-item cursor-not-allowed opacity-50"
-          title="Ruscha versiya tez orada"
-        >
-          Русский <span className="text-[0.68rem] font-bold uppercase tracking-wider">tez orada</span>
-        </button>
-      </div>
-    </div>
-  );
-}
+/* Til tanlagichi (UZ/RU) ruscha versiya tayyor bo‘lguncha olib tashlangan — 8 bandli menyu konteynerga sig‘ishi uchun. */
 
 export function Navbar() {
   const pathname = usePathname();
@@ -190,7 +139,7 @@ export function Navbar() {
             </Link>
 
             {/* desktop nav */}
-            <nav className="mx-auto hidden items-center lg:flex" aria-label="Asosiy menyu">
+            <nav className="mx-auto hidden items-center xl:flex" aria-label="Asosiy menyu">
               {NAV_LINKS.map((l) => (
                 <Link
                   key={l.href}
@@ -206,9 +155,6 @@ export function Navbar() {
 
             {/* right cluster */}
             <div className={`nav-right flex flex-none items-center gap-2 ${"ml-auto xl:ml-0"}`}>
-              <div className="hidden xl:block">
-                <LocaleSwitch />
-              </div>
               <ThemeToggle />
               <Link href="/contact#form" className="nav-cta-mini hidden md:inline-flex">
                 Bog‘lanish
@@ -217,7 +163,7 @@ export function Navbar() {
               <button
                 ref={toggleRef}
                 type="button"
-                className="icon-btn nav-burger lg:hidden"
+                className="icon-btn nav-burger xl:hidden"
                 aria-expanded={menuOpen}
                 aria-controls="mobile-sheet"
                 aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"}
@@ -240,7 +186,7 @@ export function Navbar() {
         aria-label="Mobil menyu"
         aria-hidden={!menuOpen}
         inert={!menuOpen}
-        className={`sheet lg:hidden ${menuOpen ? "open" : ""}`}
+        className={`sheet xl:hidden ${menuOpen ? "open" : ""}`}
       >
         <div className="mb-4 flex items-center justify-between">
           <span className="kicker">Menyu</span>

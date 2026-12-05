@@ -6,7 +6,7 @@ const LAST_STATIC_UPDATE = "2026-12-01";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://202-maktab.uz";
-  const routes = ["", "/about", "/education", "/team", "/news", "/gallery", "/contact"];
+  const routes = ["", "/about", "/education", "/admission", "/team", "/news", "/gallery", "/contact"];
   return [
     ...routes.map((r) => ({
       url: `${base}${r}`,
