@@ -1386,8 +1386,8 @@ select.field {
   .hero-stage .hero-eyebrow { margin-bottom: 1rem; }
 }
 
-/* noutbuk (1024–1280): to'liq desktop menyu sig'ishi uchun ixcham */
-@media (min-width: 1024px) and (max-width: 1279.98px) {
+/* desktop (≥1280): 8 bandli menyu konteynerga sig'ishi uchun ixcham (≤1279 — mobil menyu) */
+@media (min-width: 1280px) {
   .nav-link { padding: 9px 9px; font-size: 0.85rem; }
   .nav-cta-mini { padding: 10px 15px; font-size: 0.84rem; }
 }

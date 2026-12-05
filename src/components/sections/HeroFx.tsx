@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isLiteDevice } from "@/lib/device";
 
 /**
  * Cinematic hero scroll-out: media drifts+scales, content lifts and fades,
@@ -21,10 +22,13 @@ export function HeroFx() {
       return;
     }
 
+    // Telefon/planshet: scroll-bog'liq transformlar yo'q (kirish animatsiyasi saqlanadi).
+    const lite = isLiteDevice();
+
     let ready = false;
     const t = setTimeout(() => {
       media.classList.remove("anim-hero-media"); // release transform from fill-mode
-      ready = true;
+      ready = !lite;
     }, 2300);
 
     let ticking = false;

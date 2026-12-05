@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isLiteDevice } from "@/lib/device";
 
 /**
  * AmbientBackdrop — sahifa orqasidagi "jonli" maktab foni.
@@ -39,12 +40,19 @@ export function AmbientBackdrop() {
   /* --- sozlamalar (bir marta) --- */
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setAnimated(!reduced);
+    setAnimated(!reduced && !isLiteDevice());
   }, []);
 
   /* --- bo'lim rasmlarini kuzatish --- */
   useEffect(() => {
     if (pathname?.startsWith("/admin")) return;
+
+    // Telefon/planshet va Save-Data: scroll kuzatuvi ham, qo'shimcha rasmlar ham yo'q —
+    // bitta statik fon (hero rasmi allaqachon yuklangan).
+    if (isLiteDevice()) {
+      push(FALLBACK_SRC);
+      return;
+    }
 
     let raf = 0;
     const pick = () => {
