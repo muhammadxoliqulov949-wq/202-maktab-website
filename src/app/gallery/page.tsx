@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { PageHero } from "@/components/sections/PageHero";
 import { GalleryExplorer } from "@/components/sections/GalleryExplorer";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo("/gallery", {
   title: "Galereya",
   description: "202-maktab hayotidan lavhalar: darslar, sport, kutubxona, tadbirlar va ijod to‘garaklari.",
-};
+});
 
 export default function GalleryPage() {
   return (

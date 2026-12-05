@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { PageHero } from "@/components/sections/PageHero";
 import { NewsExplorer } from "@/components/sections/NewsExplorer";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo("/news", {
   title: "Yangiliklar",
   description:
     "202-maktab yangiliklari: tadbirlar, sport musobaqalari, olimpiadalar va ochiq darslar haqidagi rasmiy xronika.",
-};
+});
 
 export default function NewsPage() {
   return (

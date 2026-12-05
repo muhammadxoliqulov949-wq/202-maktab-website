@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { PageHero } from "@/components/sections/PageHero";
 import { TeamExplorer } from "@/components/sections/TeamExplorer";
 import { Reveal } from "@/components/motion/Reveal";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { Icon } from "@/components/ui/Icon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo("/team", {
   title: "Jamoa",
   description:
     "202-maktab pedagoglar jamoasi: rahbariyat, o‘qituvchilar va ma’muriyat. Filtrlar va qidiruv bilan tanishing.",
-};
+});
 
 export default function TeamPage() {
   return (
