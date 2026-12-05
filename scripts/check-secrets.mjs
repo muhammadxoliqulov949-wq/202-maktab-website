@@ -15,10 +15,11 @@
  * Run: node scripts/check-secrets.mjs   (also wired into CI)
  */
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "build", "coverage", ".turbo", "dist"]);
 const TEXT_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|json|sql|md|yml|yaml|env|txt|html|css|sh)$/i;
 
@@ -52,7 +53,7 @@ function scanText(text, where) {
   if (/\bsk-[A-Za-z0-9]{20,}\b/.test(text)) report(where, "sk- style key", text.match(/\bsk-[A-Za-z0-9]{20,}\b/)[0]);
   if (/\bghp_[A-Za-z0-9]{20,}\b/.test(text)) report(where, "github personal access token", text.match(/\bghp_[A-Za-z0-9]{20,}\b/)[0]);
   if (/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/.test(text)) report(where, "slack token", text.match(/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/)[0]);
-  // postgres://user:password@host
+  // postgres DSN carrying an inline password
   for (const m of text.matchAll(/\bpostgres(?:ql)?:\/\/[^:\s/]+:([^@\s]{3,})@/g)) {
     report(where, "postgres DSN with password", m[0]);
   }

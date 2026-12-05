@@ -40,11 +40,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Restores the saved theme before paint (no FOUC) + marks html.js for reveal gating. */
-const themeScript = `(function(){try{var t=localStorage.getItem("m202-theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();`;
-
-const jsFlagScript = `document.documentElement.classList.add("js");`;
-
 /** Structured data — verified fields only (no fabricated phone/coords). */
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",

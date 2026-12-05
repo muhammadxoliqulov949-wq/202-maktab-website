@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { AppError } from "@/server/errors/AppError";
 import { createJar, createJarSupabase, createRequestSupabase, getSupabaseUser, type CookieJar } from "@/lib/supabase/server";
 import { repos } from "@/server/repositories";
+import { trustedClientIp } from "@/server/middleware/rateLimit";
 import { queueResponseCookies } from "@/server/http/requestContext";
 import { assertCsrf } from "@/server/auth/csrf";
 import type { Permission } from "@/server/auth/permissions";
@@ -39,10 +40,7 @@ export type AdminActor = {
 export type AdminIdentity = AdminActor;
 
 export function clientIp(req: Request): string | null {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]!.trim().slice(0, 64);
-  const real = req.headers.get("x-real-ip");
-  return real ? real.slice(0, 64) : null;
+  return trustedClientIp(req);
 }
 
 /** Verify the session in a jar and resolve the admin record. Never throws. */

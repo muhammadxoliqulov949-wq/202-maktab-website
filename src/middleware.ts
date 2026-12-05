@@ -31,10 +31,9 @@ export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
   const { url, anonKey } = supabaseConnection();
-  // Middleware fallback: deployments that only set server-side variables still
-  // get session refresh. This file never runs in a browser bundle, so reading
-  // the service key here does not expose it to clients.
-  const key = anonKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  // Only the publishable anon key is used here — the service-role key is never
+  // loaded into the edge runtime. Without it, admin pages fail closed below.
+  const key = anonKey || "";
 
   let response = NextResponse.next({ request: req });
 
