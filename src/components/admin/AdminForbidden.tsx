@@ -30,7 +30,7 @@ export function AdminForbidden() {
               setBusy(true);
               void logout();
             }}
-            className="flex-1 rounded-xl bg-[color:var(--accent)] px-4 py-2.5 font-bold text-white hover:opacity-90 disabled:opacity-60"
+            className="flex-1 rounded-xl bg-[color:var(--accent)] px-4 py-2.5 font-bold text-[#2b1200] hover:opacity-90 disabled:opacity-60"
           >
             {busy ? "Chiqilmoqda…" : "Chiqish"}
           </button>

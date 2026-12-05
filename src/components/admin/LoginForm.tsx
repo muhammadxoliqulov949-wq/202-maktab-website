@@ -75,7 +75,7 @@ export function LoginForm({ next }: { next: string }) {
 
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color:var(--accent)] font-display text-sm font-black text-white">202</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color:var(--accent)] font-display text-sm font-black text-[#2b1200]">202</span>
           <div>
             <p className="font-display text-base font-extrabold leading-tight">202-maktab</p>
             <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted">Admin panel</p>
@@ -154,7 +154,7 @@ export function LoginForm({ next }: { next: string }) {
           <button
             type="submit"
             disabled={busy}
-            className="mt-6 w-full rounded-xl bg-[color:var(--accent)] px-4 py-3 font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-6 w-full rounded-xl bg-[color:var(--accent)] px-4 py-3 font-bold text-[#2b1200] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? (
               <span className="inline-flex items-center gap-2">

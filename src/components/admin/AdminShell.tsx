@@ -77,7 +77,7 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
       <div className="mx-auto flex max-w-[1400px]">
         <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-surface px-3 py-5 lg:flex">
           <Link href="/" className="mb-6 flex items-center gap-2 px-2" aria-label="Saytga qaytish">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[color:var(--accent)] font-display text-sm font-black text-white">202</span>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[color:var(--accent)] font-display text-sm font-black text-[#2b1200]">202</span>
             <span className="font-display text-sm font-extrabold leading-tight">
               Admin CMS
               <span className="block text-[0.68rem] font-semibold text-muted">202-maktab</span>

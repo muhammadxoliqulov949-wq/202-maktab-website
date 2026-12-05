@@ -188,7 +188,7 @@ export function CollectionManager({ config }: { config: EntityConfig }) {
           <h1 className="font-display text-2xl font-black tracking-tight">{config.title}</h1>
           <p className="text-sm text-muted">{config.subtitle}</p>
         </div>
-        <button type="button" onClick={openCreate} className="rounded-xl bg-[color:var(--accent)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90">
+        <button type="button" onClick={openCreate} className="rounded-xl bg-[color:var(--accent)] px-4 py-2.5 text-sm font-bold text-[#2b1200] hover:opacity-90">
           + {config.createLabel}
         </button>
       </header>
@@ -286,7 +286,7 @@ export function CollectionManager({ config }: { config: EntityConfig }) {
               <button type="button" onClick={() => { setCreating(false); setEditing(null); }} className="rounded-xl border border-line px-4 py-2.5 text-sm font-bold hover:bg-muted/10">
                 Bekor qilish
               </button>
-              <button type="button" onClick={save} disabled={saving} className="rounded-xl bg-[color:var(--accent)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
+              <button type="button" onClick={save} disabled={saving} className="rounded-xl bg-[color:var(--accent)] px-5 py-2.5 text-sm font-bold text-[#2b1200] hover:opacity-90 disabled:opacity-50">
                 {saving ? "Saqlanmoqda…" : "Saqlash"}
               </button>
             </div>
