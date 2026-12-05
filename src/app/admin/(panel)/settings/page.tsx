@@ -102,7 +102,7 @@ export default function AdminSettingsPage() {
       </Card>
 
       <div className="flex justify-end">
-        <button type="button" onClick={save} disabled={saving} className="rounded-xl bg-[color:var(--accent)] px-6 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
+        <button type="button" onClick={save} disabled={saving} className="rounded-xl bg-[color:var(--accent)] px-6 py-2.5 text-sm font-bold text-[#2b1200] hover:opacity-90 disabled:opacity-50">
           {saving ? "Saqlanmoqda…" : "Saqlash"}
         </button>
       </div>

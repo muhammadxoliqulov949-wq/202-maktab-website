@@ -95,7 +95,7 @@ export default function AdminNewsPage() {
           <h1 className="font-display text-2xl font-black tracking-tight">Yangiliklar</h1>
           <p className="text-sm text-muted">Jami: {meta.total} · qoralamalar public API’da ko‘rinmaydi</p>
         </div>
-        <Link href="/admin/news/new" className="rounded-xl bg-[color:var(--accent)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90">
+        <Link href="/admin/news/new" className="rounded-xl bg-[color:var(--accent)] px-4 py-2.5 text-sm font-bold text-[#2b1200] hover:opacity-90">
           + Yangilik qo‘shish
         </Link>
       </header>
